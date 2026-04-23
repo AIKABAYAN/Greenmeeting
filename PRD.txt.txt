@@ -1,0 +1,118 @@
+# MASTER PRD: Green Meeting (EcoPass) SaaS Platform
+**Version:** 5.2 (Enterprise-Ready Event Ecosystem)
+**Framework:** FastAPI (Backend), React + Vite (Frontend), SQLite/PostgreSQL.
+
+---
+
+## 1. Executive Summary
+EcoPass adalah platform SaaS multi-tenant canggih yang dirancang untuk mendigitalkan seluruh ekosistem acara profesional. Berfokus pada konsep **Sustainability & Zero Waste**, platform ini menggantikan lanyard fisik, kartu nama kertas, dan voucher cetak dengan solusi digital PWA (Progressive Web App) yang terintegrasi. Platform ini mencakup manajemen tenant, kontrol operasional lapangan, hingga otomasi kredensial via WhatsApp.
+
+---
+
+## 2. User Roles & Architecture
+### A. Role-Based Access Control (RBAC)
+1.  **Super Admin:** Manajemen Lifecycle Tenant (Mendaftarkan/Menonaktifkan Perusahaan) dan pemantauan sistem global. (Akses: `:8888/admin`)
+2.  **Tenant Admin (Organizer):** Pemilik kendali penuh atas event, manajemen budget voucher, penyusunan agenda/rundown, distribusi materi, dan analisis data kehadiran. (Akses: `:8888/tenant`)
+3.  **Field Staff (Scanner):** User operasional khusus untuk validasi identitas (Check-in) dan penukaran keuntungan (Voucher Redemption) menggunakan kamera ponsel. (Akses: `:8888/staff`)
+4.  **Attendee (Peserta):** User akhir yang mengakses dashboard PWA untuk networking, navigasi, dan akses manfaat eksklusif event. (Akses: `:8888/member`)
+
+---
+
+## 3. Detailed Module Specifications
+
+### A. Organizer Command Center (Tenant Dashboard)
+*   **Real-time Analytics Engine:** Visualisasi metrik kehadiran (Check-in rate vs Total Registered) dan efektivitas kampanye voucher/hadiah.
+*   **Attendee Intelligent Manager:** 
+    *   Sistem impor CSV dengan validasi header otomatis.
+    *   Generasi otomatis **PIN 4-Digit** dan **SHA-256 QR Hash** untuk login tanpa password (secure & easy).
+*   **Logistics & Schedule:** 
+    *   **Rundown Manager:** Manajemen waktu sesi acara yang disinkronkan ke dashboard peserta.
+    *   **Venue Mapping:** Integrasi koordinat lokasi dengan Google Maps API.
+    *   **Resource Center:** Brankas digital untuk materi presentasi, modul latihan, dan dokumen event (PDF/Slide).
+*   **WhatsApp Gateway Integration:** Pengiriman kredensial login (PIN & URL) dan notifikasi event langsung ke nomor HP peserta secara personal/massal.
+
+### B. Attendee Mobile Dashboard (PWA Features)
+Rute: `/member` (Login) & `/member/dashboard` (Multi-tab Dashboard).
+1.  **Tab Pass:** KTP Digital Event dengan QR Code, detail jabatan, industri, dan rute navigasi venue.
+2.  **Tab Scan (Connect):** Alat pertukaran kartu nama digital peer-to-peer (P2P).
+3.  **Tab Agenda:** Jadwal acara interaktif dengan sistem peringatan **Next Session Alarm** (muncul 10 menit sebelum mulai).
+4.  **Tab Contacts:** Buku telepon digital eksklusif hasil networking dengan integrasi `wa.me` instant chat.
+5.  **Tab Deals (Rewards):** Daftar voucher katering (Lunch/Coffee) dengan status kuota real-time.
+6.  **Tab Files:** Akses unduh materi pembicara secara instan.
+7.  **Tab Certs:** Hub klaim Sertifikat Digital (Terbuka hanya setelah status `is_present` tervalidasi).
+
+### C. Logistics Scanner (Operations App)
+*   **Dual-mode Scanner:** Perpindahan cepat antara mode Kehadiran (Check-in) dan mode Hadiah (Redeem).
+*   **Fraud Prevention:** Validasi ganda untuk memastikan satu voucher hanya bisa diklaim satu kali per peserta sesuai tiering akses.
+
+---
+
+## 4. Technical & Security Standards
+*   **Data Isolation:** Implementasi `company_id` pada setiap query database untuk memastikan keamanan data antar tenant.
+*   **Enkripsi QR:** QR Code berbasis SHA-256 untuk mencegah pemalsuan identitas peserta.
+*   **Dynamic LAN Discovery:** Deteksi host otomatis (Dynamic IP) memungkinkan integrasi mulus antara perangkat desktop server dan perangkat mobile lapangan dalam satu jaringan lokal.
+*   **UI/UX:** Desain Glassmorphism modern dengan transisi Framer Motion dan ikonografi Lucide-React.
+
+---
+
+## 5. APPENDIX: DEMO READY SAMPLES
+
+### A. Default Admin Credentials
+*   **Super Admin:** `admin` / `admin`
+*   **Tenant Admin:** (Sesuai pendaftaran di Super Admin)
+
+### B. Standard Header CSV
+`full_name, nickname, email, phone, jabatan, industry, tier_name`
+
+### C. Target Test Personas
+1. `Dedi Mulyana (ikan), ikan@garudainfinity.com (CTO - Teknologi)`
+2. `Ira Nururohmah (Ira), ira@example.com (Manager - F&B)`
+3. `lady Raisha (lady), lady@example.com (Director - Kreatif)`
+
+---
+**PT TRI BARAKA JAYA - Leading the Zero-Waste Event Revolution.**
+
+Perubahan Rute Frontend (App.tsx):
+
+Superadmin URL: dari /super-admin diubah menjadi http://192.168.100.151:8888/admin
+Tenant Admin URL: dari /admin diubah menjadi http://192.168.100.151:8888/tenant
+Staff/Scanner URL: dari /scanner diubah menjadi http://192.168.100.151:8888/staff
+Attendee/Member Login URL: dari /peserta diubah menjadi http://192.168.100.151:8888/member
+Attendee Dashboard URL: dari /my-pass diubah menjadi http://192.168.100.151:8888/member/dashboard
+
+
+skenario
+
+Database telah diatur ulang dan diisi dengan skenario yang Anda minta. Berikut adalah data akses untuk pengujian:
+
+1. Data Tenant (5 Tenant)
+Actor	Email	Password	Dashboard Link
+Super Admin	admin@admin.com	admin	/admin
+Tenant 1	tenant1@tenant1.com	tenant1	/login
+Tenant 2	tenant2@tenant2.com	tenant2	/login
+Tenant 3	tenant3@tenant3.com	tenant3	/login
+Tenant 4	tenant4@tenant4.com	tenant4	/login
+Tenant 5	tenant5@tenant5.com	tenant5	/login
+2. Skenario Event & Peserta
+Setiap Tenant memiliki 2 Event, dan setiap Event memiliki 10 Peserta. Berikut adalah contoh sampel login untuk Member (Attendee):
+
+Tenant	Event	Phone Number	PIN
+Tenant 1	Event 1	08110000001	2793
+Tenant 1	Event 2	08120000001	9371
+Tenant 2	Event 1	08210000001	2874
+Tenant 3	Event 1	08310000001	7624
+Tenant 5	Event 2	08520000001	7546
+3. Perubahan Teknis Penting
+Relative Path API: Semua file frontend sudah menggunakan relative path. Pastikan Anda mengakses aplikasi melalui port 8888 (misal: http://192.168.100.151:8888/login).
+Restart Selesai: Server backend sudah saya restart dan sekarang menggunakan database yang berisi data skenario di atas.
+
+
+pada staff tidak perlu menu Home, saas controller admin tenent dan login scanner APPENDI
+
+untuk flow scan voucher perlu di ubah, peserta harus menunjukkan voucher, yang ada pada list voucher, voucher ini tombol dan bertuluskan nama vaoucher, ketika di tap oleh peserta berubah menjadi QR,
+memuat info, 
+idpeserta+jenisvoucher+namaevent+datetime, 
+jika berhasil discan oleh staff, maka ada notifikasi "Nama Vocher " redeemed, 
+dan berubah tombol menjadi tidak atif lagi, di sisi staff, staff dapat memilih voucher yang tersedia pada event tsb dengan sama tombol voucher, 
+nanti berubah menjadi scan voucher, jika berhasil scan "Terimakasih [nama peserta]" ada notifikasi dan menghilang setelah di tap oleh staff dan kembali ke mode scan peserta berikutnya, 
+pada staff perlu navigasi untuk scan kehadiran dan voucher serrta untuk persipan yang lainnya 
